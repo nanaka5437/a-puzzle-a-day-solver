@@ -36,9 +36,9 @@ pub struct Board {
 
 impl fmt::Display for Board {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        for i in 0..self.height() {
-            for j in 0..self.width() {
-                write!(f, "{} ", self.board[i][j])?;
+        for row in &self.board {
+            for cell in row {
+                write!(f, "{} ", cell)?;
             }
             writeln!(f)?;
         }
@@ -185,9 +185,9 @@ impl Board {
     }
 
     pub fn first_empty_cell(&self) -> Option<Point> {
-        for i in 0..self.board.len() {
-            for j in 0..self.board[i].len() {
-                if self.board[i][j] == State::Empty {
+        for (i, row) in self.board.iter().enumerate() {
+            for (j, cell) in row.iter().enumerate() {
+                if *cell == State::Empty {
                     return Some(Point::new(i as i32, j as i32));
                 }
             }

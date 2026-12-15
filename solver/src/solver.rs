@@ -109,9 +109,9 @@ pub fn solve_with_cancel(
     cancel: &AtomicBool,
 ) -> BTreeSet<Solution> {
     let mut candidate_ps = vec![];
-    for i in 0..board.height() {
-        for j in 0..board.width() {
-            if board.board[i][j] == State::Empty {
+    for (i, row) in board.board.iter().enumerate() {
+        for (j, cell) in row.iter().enumerate() {
+            if *cell == State::Empty {
                 candidate_ps.push(Point::new(i as i32, j as i32));
             }
         }
