@@ -352,6 +352,18 @@ function resetBoard() {
     boardCard?.classList.remove("is-visible");
 }
 
+// Show why there is no board. The hint lives inside the board card, so the card
+// must be visible, and a board left over from another date must go away.
+function renderNoSolution(message: string) {
+    resetBoard();
+    const hint = document.getElementById(HINT_ID);
+    if (hint) {
+        hint.textContent = message;
+    }
+    const boardCard = document.querySelector(".board-card");
+    boardCard?.classList.add("is-visible");
+}
+
 function renderSummary(text: string) {
     const summary = document.getElementById(ALL_MODE_SUMMARY_ID);
     if (!summary) {
@@ -446,12 +458,9 @@ async function solveAndCache(
         const flipOnly = await rust.then(m => {
             return m.find_solution(month, day, weekday, puzzle_type, true);
         });
-        const hint = document.getElementById(HINT_ID);
-        if (hint) {
-            hint.textContent = flipOnly != ""
-                ? "No solution without flipping pieces. Enable \"Allow piece flipping\"."
-                : "No solution found. Try enabling \"Allow piece flipping\".";
-        }
+        renderNoSolution(flipOnly != ""
+            ? "No solution without flipping pieces. Enable \"Allow piece flipping\"."
+            : "No solution found.");
         cachedTokens = null;
         hintOrder = [];
         hintIndex = 0;
@@ -475,10 +484,7 @@ async function solveAndCache(
     hintOrder = [];
     hintIndex = 0;
     usedFlip = false;
-    const hint = document.getElementById(HINT_ID);
-    if (hint) {
-        hint.textContent = "No solution found.";
-    }
+    renderNoSolution("No solution found.");
     return null;
 }
 
