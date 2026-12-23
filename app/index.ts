@@ -59,6 +59,7 @@ let allSolutionsTruncated = false;
 let allSolutionsNonFlipCount = 0;
 let allSolutionsFlipOnlyCount = 0;
 let allModeSuggestEnableFlip = false;
+let findAllRequestId = 0;
 
 function parsePuzzleType(raw: string | null): PuzzleType | null {
     if (!raw) {
@@ -626,14 +627,30 @@ function onFindAllClick() {
     setButtonDisabled(NEXT_HINT_BUTTON_ID, true);
     const { month, day, weekday, puzzleType } = getCurrentSelection();
     const allowFlip = isAllowFlipEnabled();
+    const requestId = ++findAllRequestId;
+    // A newer search, a hint, or a settings change takes over the view.
+    const isOutdated = () => requestId !== findAllRequestId || mode !== "all";
     renderSummary("Searching solutions (20+ possible)...");
     window.requestAnimationFrame(() => {
         findAllSolutionsAndCache(month, day, weekday, puzzleType, allowFlip)
             .then(() => {
+                if (isOutdated()) {
+                    return;
+                }
+                const current = getCurrentSelection();
+                const currentKey = getRequestKey(
+                    current.month, current.day, current.weekday, current.puzzleType, isAllowFlipEnabled());
+                if (currentKey !== getRequestKey(month, day, weekday, puzzleType, allowFlip)) {
+                    markAllModeStaleIfNeeded();
+                    return;
+                }
                 renderAllMode(month, day, weekday);
                 focusBoardView();
             })
             .catch((_e) => {
+                if (isOutdated()) {
+                    return;
+                }
                 renderSummary("Could not load solutions. Please try again.");
             });
     });
