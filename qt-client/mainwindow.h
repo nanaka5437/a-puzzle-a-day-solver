@@ -57,7 +57,8 @@ private:
     // ── State ─────────────────────────────────────────────────────────────
     QTimer*            m_debounce    = nullptr;
     QTimer*            m_tickTimer   = nullptr;
-    QTimer*            m_midnight    = nullptr;
+    QTimer*            m_midnight    = nullptr;  // polls for the date rollover
+    QDate              m_today;                  // day currently marked as today
     QTimer*            m_slideshow   = nullptr;
     bool               m_savedFindAll = false;
     bool               m_savedAutoMid = false;

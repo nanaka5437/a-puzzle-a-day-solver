@@ -344,29 +344,35 @@ void MainWindow::scheduleMidnight()
 {
     QDateTime now  = QDateTime::currentDateTime();
     QDateTime next = QDateTime(now.date().addDays(1), QTime(0, 0, 1));
-    m_midnight->start(static_cast<int>(now.msecsTo(next)));
+    // Timers may not advance while the system sleeps, and the clock can be
+    // changed, so re-check at least once a minute instead of waiting it out.
+    m_midnight->start(static_cast<int>(qBound(qint64(1), now.msecsTo(next), qint64(60 * 1000))));
 }
 
 void MainWindow::onMidnight()
 {
-    QCalendarWidget* cal = m_dateEdit->calendarWidget();
-    if (cal)
-        cal->setDateTextFormat(QDate::currentDate().addDays(-1), QTextCharFormat());
-    updateTodayMarker();
-    m_todayBtn->setEnabled(m_dateEdit->date() != QDate::currentDate());
-    if (m_autoAct->isChecked())
-        m_dateEdit->setDate(QDate::currentDate());
+    const QDate today = QDate::currentDate();
+    if (today != m_today) {
+        QCalendarWidget* cal = m_dateEdit->calendarWidget();
+        if (cal)
+            cal->setDateTextFormat(m_today, QTextCharFormat());
+        updateTodayMarker();
+        m_todayBtn->setEnabled(m_dateEdit->date() != today);
+        if (m_autoAct->isChecked())
+            m_dateEdit->setDate(today);
+    }
     scheduleMidnight();
 }
 
 void MainWindow::updateTodayMarker()
 {
+    m_today = QDate::currentDate();
     QCalendarWidget* cal = m_dateEdit->calendarWidget();
     if (!cal) return;
     QTextCharFormat fmt;
     fmt.setFontWeight(QFont::Bold);
     fmt.setBackground(QColor(255, 200, 50, 160));
-    cal->setDateTextFormat(QDate::currentDate(), fmt);
+    cal->setDateTextFormat(m_today, fmt);
 }
 
 // ── Solve cycle ────────────────────────────────────────────────────────────
