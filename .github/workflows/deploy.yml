@@ -5,6 +5,11 @@ on:
       - main
 permissions:
   contents: write
+# Run one deploy at a time so that an older commit cannot overwrite a newer one.
+# A running deploy finishes; of the waiting ones only the latest is kept.
+concurrency:
+  group: deploy-gh-pages
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
