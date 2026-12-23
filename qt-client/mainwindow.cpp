@@ -441,10 +441,9 @@ void MainWindow::onSolved()
         if (m_slideshowAct->isChecked() && multi) m_slideshow->start();
         else                                       m_slideshow->stop();
     } else {
-        m_solLabel->setText("No solution found");
+        // A cancelled search says nothing about whether a solution exists.
+        m_solLabel->setText(out.cancelled ? "Cancelled" : "No solution found");
         m_board->setDate(date, m_worker->weekdayIdx);
-        if (!m_flipChk->isChecked())
-            m_statusLbl->setText("No solution found  —  try enabling \"Allow flip\"");
     }
 
     if (out.cancelled) {
@@ -452,6 +451,8 @@ void MainWindow::onSolved()
             QString("Cancelled  ·  %1 solution(s) found  ·  %2 ms")
                 .arg(m_solutions.size())
                 .arg(out.elapsedMs, 0, 'f', 1));
+    } else if (m_solutions.isEmpty() && !m_flipChk->isChecked()) {
+        m_statusLbl->setText("No solution found  —  try enabling \"Allow flip\"");
     } else {
         m_statusLbl->setText(
             QString("%1 solution(s)  ·  %2 ms")
