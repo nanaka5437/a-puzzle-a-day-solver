@@ -565,10 +565,11 @@ function renderAllMode(month: number, day: number, weekday: number) {
     }
 
     const allowFlip = isAllowFlipEnabled();
-    const nonFlipLabel = allSolutionsNonFlipCount >= ALL_SOLUTIONS_LIMIT
+    // One more than the limit is fetched, so only a count above it means "20+".
+    const nonFlipLabel = allSolutionsNonFlipCount > ALL_SOLUTIONS_LIMIT
         ? `${ALL_SOLUTIONS_LIMIT}+`
         : `${allSolutionsNonFlipCount}`;
-    const hasTruncatedLabel = allSolutionsTruncated || allSolutionsNonFlipCount >= ALL_SOLUTIONS_LIMIT;
+    const hasTruncatedLabel = allSolutionsTruncated;
     let summaryText = "";
     if (allowFlip) {
         if (hasTruncatedLabel) {
