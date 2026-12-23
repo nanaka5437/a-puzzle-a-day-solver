@@ -889,32 +889,7 @@ function onPrevHintClick() {
     if (mode === "all") {
         return;
     }
-    if (hintIndex <= 1) {
-        hintIndex = 0;
-        const hint = document.getElementById(HINT_ID);
-        if (hint) {
-            hint.textContent = "";
-        }
-        const { month, day, weekday, puzzleType } = getCurrentSelection();
-        solveAndCache(month, day, weekday, puzzleType, isAllowFlipEnabled()).then(tokens => {
-            if (!tokens) {
-                return;
-            }
-            const masked = applyReveal(tokens, new Set());
-            renderTable(month, day, weekday, masked, tokens);
-            focusBoardView();
-            const hintButton = document.getElementById(HINT_BUTTON_ID);
-            hintButton?.classList.remove("is-hidden");
-            const prevHintButton = document.getElementById(PREV_HINT_BUTTON_ID);
-            prevHintButton?.classList.remove("is-visible");
-            setButtonDisabled(PREV_HINT_BUTTON_ID, true);
-            const nextHintButton = document.getElementById(NEXT_HINT_BUTTON_ID);
-            nextHintButton?.classList.remove("is-visible");
-            setButtonDisabled(NEXT_HINT_BUTTON_ID, true);
-        });
-        return;
-    }
-    hintIndex -= 1;
+    hintIndex = Math.max(hintIndex - 1, 0);
     const { month, day, weekday, puzzleType } = getCurrentSelection();
     solveAndCache(month, day, weekday, puzzleType, isAllowFlipEnabled()).then(tokens => {
         if (!tokens) {
@@ -925,6 +900,21 @@ function onPrevHintClick() {
         renderTable(month, day, weekday, masked, tokens);
         focusBoardView();
         const hint = document.getElementById(HINT_ID);
+        // solveAndCache() also resets hintIndex to 0 when the settings changed.
+        if (hintIndex === 0) {
+            if (hint) {
+                hint.textContent = "";
+            }
+            const hintButton = document.getElementById(HINT_BUTTON_ID);
+            hintButton?.classList.remove("is-hidden");
+            const prevHintButton = document.getElementById(PREV_HINT_BUTTON_ID);
+            prevHintButton?.classList.remove("is-visible");
+            setButtonDisabled(PREV_HINT_BUTTON_ID, true);
+            const nextHintButton = document.getElementById(NEXT_HINT_BUTTON_ID);
+            nextHintButton?.classList.remove("is-visible");
+            setButtonDisabled(NEXT_HINT_BUTTON_ID, true);
+            return;
+        }
         if (hint) {
             const flipNote = usedFlip ? " (flipping used)" : "";
             hint.textContent = `Hint ${hintIndex} of ${hintOrder.length}${flipNote}`;
